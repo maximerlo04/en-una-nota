@@ -39,9 +39,8 @@ window.onYouTubeIframeAPIReady = () => {
 
 const yt = (fn) => playerReady && fn()
 
-socket.on('play', ({videoId}) => yt(() => player.loadVideoById(videoId)))
-socket.on('pause', () => yt(() => player.pauseVideo()))
-socket.on('resume', () => yt(() => player.playVideo()))
+socket.on('pause', () => isDj() && yt(() => player.pauseVideo()))
+socket.on('resume', () => isDj() && yt(() => player.playVideo()))
 socket.on('stop', () => yt(() => player.stopVideo()))
 socket.on('toast', toast)
 
@@ -76,7 +75,10 @@ function renderResults () {
         info.append(el('div', 'title', r.title), el('div', 'channel', r.channel))
 
         const btn = el('button', 'btn btn-small', playing ? 'Sonando' : 'Poner')
-        btn.onclick = () => socket.emit('set-song', r.videoId)
+        btn.onclick = () => {
+            yt(()=> player.loadVideoById(r.videoId))
+            socket.emit('set-song', r.videoId)
+        }
 
         li.append(img, info, btn)
         ul.append(li)
@@ -88,7 +90,7 @@ function render () {
     const s = state
     if(!s) return;
 
-    $('#player-box').classList.toggle('off', s.status === 'lobby');
+    $('#player-box').classList.toggle('off', s.status === 'lobby' || !isDj());
 
     if(s.status === 'lobby') {
         show('lobby')
@@ -174,7 +176,10 @@ $('#copy-link').onclick = async () => {
 $('#start').onclick = () => socket.emit('start-game');
 $('#buzz').onclick = () => socket.emit('buzz')
 $('#ok').onclick = () => socket.emit('judge', true)
-$('#fail').onclick = () => socket.emit('judge', false)
+$('#fail').onclick = () => {
+    socket.emit('judge', false)
+    yt(()=> player.playVideo())
+}
 
 let searchTimer = null
 let searchSeq = null
