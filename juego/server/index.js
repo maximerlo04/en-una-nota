@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import express from 'express' 
 import {Server} from 'socket.io'
 import {searchYoutube} from './youtube.js'
-import {createRoom, joinRoom, leaveRoom, publicState, judge, getRoom} from './room.js'
+import {createRoom, joinRoom, leaveRoom, publicState, judge, getRoom, randomPlayerId} from './room.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 dotenv.config({ path: path.join(__dirname, '..', '.env') })
@@ -51,6 +51,7 @@ io.on('connection', (socket) => {
         const r = room()
         if(!r || r.hostId !== socket.id || r.status !== 'lobby' || r.players.length < 2) return;
         r.status = 'idle'
+        r.djId = randomPlayerId(r)
         sync(r)
     })
 

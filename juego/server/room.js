@@ -48,7 +48,7 @@ function leaveRoom (code, id) {
     let stop = false
     if(room.hostId === id) room.hostId = room.players[0].id
     if(room.djId === id){
-        room.djId = room.players[Math.floor(Math.random() * room.players.length)].id
+        room.djId = randomPlayerId(room)
         stop = true
     }
     if(room.buzzedId === id) stop = true
@@ -101,6 +101,10 @@ function publicState (room){
     }
 }
 
+function randomPlayerId (room) {
+    return room.players[Math.floor(Math.random() * room.players.length)].id
+}
+
 const getRoom = (code) => rooms.get(code)
 
-export { createRoom, joinRoom, leaveRoom, judge, publicState, getRoom }
+export { createRoom, joinRoom, leaveRoom, judge, publicState, getRoom, randomPlayerId }
