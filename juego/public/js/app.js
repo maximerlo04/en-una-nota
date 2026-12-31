@@ -29,10 +29,14 @@ window.onYouTubeIframeAPIReady = () => {
     player = new YT.Player('yt', {
         width: '200',
         height: '113',
-        playerVars: { playsinline: 1, controls: 0, disablekb: 1, rel: 0 },
+        playerVars: { playsinline: 1, controls: 0, disablekb: 1, rel: 0, origin: location.origin },
         events: {
             onReady: () => (playerReady = true),
             onError: () => isDj() && socket.emit('song-failed'),
+            onStateChange: (e) => {
+                $('#toggle-play').textContent =
+                e.data === YT.PlayerState.PAUSED ? 'Reanudar' : 'Pausar'
+            },
         }
     })
 }
@@ -112,6 +116,7 @@ function render () {
         $('#dj-search').hidden = buzzed
         $('#dj-judge').hidden = !buzzed;
         if(buzzed) $('#buzzed-name').textContent = nameOf(s.buzzedId)
+        $('#toggle-play').hidden = s.status !== 'playing'
         renderResults()
 
         const ul = $('#dj-scores')
@@ -180,6 +185,10 @@ $('#fail').onclick = () => {
     socket.emit('judge', false)
     yt(()=> player.playVideo())
 }
+$('#toggle-play').onclick = () => yt(() => {
+    if (player.getPlayerState() === YT.PlayerState.PLAYING) player.pauseVideo()
+    else player.playVideo()
+})
 
 let searchTimer = null
 let searchSeq = null
